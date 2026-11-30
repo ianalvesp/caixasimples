@@ -188,8 +188,7 @@ class CaixaEletronicoApp:
     def __init__(self, root):
         self.root = root
         self.root.title("Caixa Eletronico - Projeto A3")
-        self.root.geometry("880x610")
-        self.root.minsize(780, 540)
+        self.root.minsize(860, 650)
         self.root.configure(bg=self.COR_FUNDO)
 
         self.conexao = ConexaoCaixa()
@@ -223,11 +222,20 @@ class CaixaEletronicoApp:
 
     def _centralizar_janela(self):
         self.root.update_idletasks()
-        largura = 880
-        altura = 610
-        x = (self.root.winfo_screenwidth() // 2) - (largura // 2)
-        y = (self.root.winfo_screenheight() // 2) - (altura // 2)
+        largura = min(980, self.root.winfo_screenwidth() - 60)
+        altura = min(680, self.root.winfo_screenheight() - 80)
+        x = max(0, (self.root.winfo_screenwidth() // 2) - (largura // 2))
+        y = max(0, (self.root.winfo_screenheight() // 2) - (altura // 2))
         self.root.geometry(f"{largura}x{altura}+{x}+{y}")
+
+    @staticmethod
+    def _vincular_quebra_linha(container_pai, label, margem=0):
+        def _atualizar(evento):
+            largura = max(160, evento.width - margem)
+            if label.winfo_exists():
+                label.configure(wraplength=largura)
+
+        container_pai.bind("<Configure>", _atualizar)
 
     def _iniciar_sessao(self):
         try:
@@ -243,6 +251,10 @@ class CaixaEletronicoApp:
     def _limpar_container(self):
         for widget in self.container.winfo_children():
             widget.destroy()
+        for col in range(4):
+            self.container.columnconfigure(col, weight=0)
+        for row in range(4):
+            self.container.rowconfigure(row, weight=0)
 
     def _registrar_terminal(self, texto):
         if texto:
@@ -262,9 +274,11 @@ class CaixaEletronicoApp:
         self.var_senha.set("")
         self.var_mostrar_senha.set(False)
 
-        topo = tk.Frame(self.container, bg=self.COR_NAVY, height=74)
-        topo.pack(fill="x")
-        topo.pack_propagate(False)
+        self.container.columnconfigure(0, weight=1)
+        self.container.rowconfigure(1, weight=1)
+
+        topo = tk.Frame(self.container, bg=self.COR_NAVY, padx=28, pady=18)
+        topo.grid(row=0, column=0, sticky="ew")
 
         tk.Label(
             topo,
@@ -272,7 +286,7 @@ class CaixaEletronicoApp:
             bg=self.COR_NAVY,
             fg="#FFFFFF",
             font=("Segoe UI", 16, "bold"),
-        ).pack(side="left", padx=28)
+        ).pack(side="left")
 
         tk.Label(
             topo,
@@ -280,20 +294,22 @@ class CaixaEletronicoApp:
             bg=self.COR_NAVY,
             fg="#93C5FD",
             font=("Segoe UI", 10),
-        ).pack(side="right", padx=28)
+        ).pack(side="right")
 
         area_central = tk.Frame(self.container, bg=self.COR_FUNDO)
-        area_central.pack(fill="both", expand=True)
+        area_central.grid(row=1, column=0, sticky="nsew")
+        area_central.columnconfigure(0, weight=1)
+        area_central.rowconfigure(0, weight=1)
 
         card = tk.Frame(
             area_central,
             bg=self.COR_CARD,
             highlightbackground=self.COR_BORDA,
             highlightthickness=1,
-            padx=34,
+            padx=36,
             pady=30,
         )
-        card.place(relx=0.5, rely=0.48, anchor="center", width=400)
+        card.grid(row=0, column=0, padx=24, pady=24)
 
         tk.Label(
             card,
@@ -325,6 +341,7 @@ class CaixaEletronicoApp:
             font=("Segoe UI", 11),
             relief="solid",
             bd=1,
+            width=34,
         )
         self.entry_usuario.pack(fill="x", ipady=7, pady=(4, 14))
         self.entry_usuario.focus_set()
@@ -344,6 +361,7 @@ class CaixaEletronicoApp:
             show="*",
             relief="solid",
             bd=1,
+            width=34,
         )
         self.entry_senha.pack(fill="x", ipady=7, pady=(4, 6))
 
@@ -364,7 +382,7 @@ class CaixaEletronicoApp:
             bg=self.COR_CARD,
             fg=self.COR_ERRO,
             font=("Segoe UI", 9, "bold"),
-            wraplength=330,
+            wraplength=340,
             justify="left",
         )
         self.lbl_erro_login.pack(anchor="w", pady=(0, 10))
@@ -449,13 +467,15 @@ class CaixaEletronicoApp:
     def _mostrar_tela_principal(self):
         self._limpar_container()
 
+        self.container.columnconfigure(0, weight=1)
+        self.container.rowconfigure(1, weight=1)
+
         # Barra superior
-        topo = tk.Frame(self.container, bg=self.COR_NAVY, height=64)
-        topo.pack(fill="x")
-        topo.pack_propagate(False)
+        topo = tk.Frame(self.container, bg=self.COR_NAVY, padx=24, pady=14)
+        topo.grid(row=0, column=0, sticky="ew")
 
         lado_esq = tk.Frame(topo, bg=self.COR_NAVY)
-        lado_esq.pack(side="left", padx=24)
+        lado_esq.pack(side="left")
 
         tk.Label(
             lado_esq,
@@ -474,7 +494,7 @@ class CaixaEletronicoApp:
         ).pack(side="left", padx=(6, 0))
 
         lado_dir = tk.Frame(topo, bg=self.COR_NAVY)
-        lado_dir.pack(side="right", padx=20)
+        lado_dir.pack(side="right")
 
         self.btn_terminal = tk.Button(
             lado_dir,
@@ -507,11 +527,11 @@ class CaixaEletronicoApp:
             pady=6,
         ).pack(side="left")
 
-        # Corpo em 2 colunas
-        corpo = tk.Frame(self.container, bg=self.COR_FUNDO, padx=22, pady=18)
-        corpo.pack(fill="both", expand=True)
-        corpo.columnconfigure(0, weight=5)
-        corpo.columnconfigure(1, weight=6)
+        # Corpo em 2 colunas proporcionais
+        corpo = tk.Frame(self.container, bg=self.COR_FUNDO, padx=22, pady=16)
+        corpo.grid(row=1, column=0, sticky="nsew")
+        corpo.columnconfigure(0, weight=5, minsize=380)
+        corpo.columnconfigure(1, weight=6, minsize=380)
         corpo.rowconfigure(0, weight=1)
 
         # Coluna Esquerda: Saldo + Feedback + Operacoes
@@ -523,9 +543,9 @@ class CaixaEletronicoApp:
             col_esq,
             bg=self.COR_NAVY,
             padx=20,
-            pady=18,
+            pady=16,
         )
-        card_saldo.pack(fill="x", pady=(0, 12))
+        card_saldo.pack(fill="x", pady=(0, 10))
 
         linha_saldo_topo = tk.Frame(card_saldo, bg=self.COR_NAVY)
         linha_saldo_topo.pack(fill="x")
@@ -558,8 +578,8 @@ class CaixaEletronicoApp:
             textvariable=self.var_saldo,
             bg=self.COR_NAVY,
             fg="#FFFFFF",
-            font=("Segoe UI", 26, "bold"),
-        ).pack(anchor="w", pady=(8, 0))
+            font=("Segoe UI", 24, "bold"),
+        ).pack(anchor="w", pady=(6, 0))
 
         # Banner de Feedback
         self.frame_feedback = tk.Frame(
@@ -568,9 +588,9 @@ class CaixaEletronicoApp:
             highlightbackground="#93C5FD",
             highlightthickness=1,
             padx=14,
-            pady=10,
+            pady=9,
         )
-        self.frame_feedback.pack(fill="x", pady=(0, 12))
+        self.frame_feedback.pack(fill="x", pady=(0, 10))
 
         self.lbl_feedback = tk.Label(
             self.frame_feedback,
@@ -579,10 +599,10 @@ class CaixaEletronicoApp:
             fg="#1E40AF",
             font=("Segoe UI", 10, "bold"),
             anchor="w",
-            wraplength=320,
             justify="left",
         )
         self.lbl_feedback.pack(fill="x")
+        self._vincular_quebra_linha(self.frame_feedback, self.lbl_feedback, margem=28)
 
         # Card Operacoes (Deposito / Saque)
         card_ops = tk.Frame(
@@ -591,7 +611,7 @@ class CaixaEletronicoApp:
             highlightbackground=self.COR_BORDA,
             highlightthickness=1,
             padx=20,
-            pady=18,
+            pady=16,
         )
         card_ops.pack(fill="both", expand=True)
 
@@ -603,13 +623,17 @@ class CaixaEletronicoApp:
             font=("Segoe UI", 12, "bold"),
         ).pack(anchor="w")
 
-        tk.Label(
+        lbl_instr = tk.Label(
             card_ops,
             text="Informe o valor em reais (R$) para depositar ou sacar:",
             bg=self.COR_CARD,
             fg=self.COR_TEXTO_SUAVE,
             font=("Segoe UI", 9),
-        ).pack(anchor="w", pady=(2, 12))
+            anchor="w",
+            justify="left",
+        )
+        lbl_instr.pack(fill="x", pady=(2, 10))
+        self._vincular_quebra_linha(card_ops, lbl_instr, margem=40)
 
         self.entry_valor = tk.Entry(
             card_ops,
@@ -618,12 +642,12 @@ class CaixaEletronicoApp:
             relief="solid",
             bd=1,
         )
-        self.entry_valor.pack(fill="x", ipady=8)
+        self.entry_valor.pack(fill="x", ipady=7)
         self.entry_valor.focus_set()
 
         # Atalhos rapidos de valor
         atalhos = tk.Frame(card_ops, bg=self.COR_CARD)
-        atalhos.pack(fill="x", pady=(10, 14))
+        atalhos.pack(fill="x", pady=(10, 12))
         for quantia in ("50", "100", "200", "500"):
             tk.Button(
                 atalhos,
@@ -635,12 +659,12 @@ class CaixaEletronicoApp:
                 font=("Segoe UI", 9, "bold"),
                 relief="flat",
                 cursor="hand2",
-                padx=8,
+                padx=6,
                 pady=4,
             ).pack(side="left", expand=True, fill="x", padx=2)
 
         botoes_op = tk.Frame(card_ops, bg=self.COR_CARD)
-        botoes_op.pack(fill="x", pady=(4, 0))
+        botoes_op.pack(fill="x", pady=(2, 0))
 
         tk.Button(
             botoes_op,
@@ -653,7 +677,7 @@ class CaixaEletronicoApp:
             font=("Segoe UI", 10, "bold"),
             relief="flat",
             cursor="hand2",
-            pady=10,
+            pady=9,
         ).pack(side="left", expand=True, fill="x", padx=(0, 6))
 
         tk.Button(
@@ -667,7 +691,7 @@ class CaixaEletronicoApp:
             font=("Segoe UI", 10, "bold"),
             relief="flat",
             cursor="hand2",
-            pady=10,
+            pady=9,
         ).pack(side="left", expand=True, fill="x", padx=(6, 0))
 
         # Coluna Direita: Extrato
@@ -677,7 +701,7 @@ class CaixaEletronicoApp:
             highlightbackground=self.COR_BORDA,
             highlightthickness=1,
             padx=20,
-            pady=18,
+            pady=16,
         )
         col_dir.grid(row=0, column=1, sticky="nsew", padx=(10, 0))
 
@@ -714,6 +738,8 @@ class CaixaEletronicoApp:
 
         self.txt_extrato = tk.Text(
             frame_lista,
+            width=30,
+            height=10,
             yscrollcommand=scroll.set,
             font=("Consolas", 10),
             bg="#F8FAFC",
@@ -733,7 +759,7 @@ class CaixaEletronicoApp:
         self.txt_extrato.tag_configure("vazio", foreground="#64748B", font=("Segoe UI", 10, "italic"))
 
         # Painel recolhivel do terminal (caixa.py ao vivo)
-        self.frame_terminal = tk.Frame(self.container, bg="#0B1220", padx=16, pady=10)
+        self.frame_terminal = tk.Frame(self.container, bg="#0B1220", padx=16, pady=8)
         tk.Label(
             self.frame_terminal,
             text="Saida ao vivo do caixa.py (terminal original)",
@@ -742,25 +768,34 @@ class CaixaEletronicoApp:
             font=("Segoe UI", 8, "bold"),
         ).pack(anchor="w", pady=(0, 4))
 
+        frame_term_txt = tk.Frame(self.frame_terminal, bg="#0B1220")
+        frame_term_txt.pack(fill="x")
+
+        scroll_term = tk.Scrollbar(frame_term_txt)
+        scroll_term.pack(side="right", fill="y")
+
         self.txt_terminal = tk.Text(
-            self.frame_terminal,
-            height=8,
+            frame_term_txt,
+            width=40,
+            height=5,
+            yscrollcommand=scroll_term.set,
             bg="#020617",
             fg="#38BDF8",
             font=("Consolas", 9),
             relief="flat",
             state="disabled",
         )
-        self.txt_terminal.pack(fill="x")
+        self.txt_terminal.pack(side="left", fill="x", expand=True)
+        scroll_term.config(command=self.txt_terminal.yview)
         self.terminal_visivel = False
 
     def _alternar_terminal(self):
         if self.terminal_visivel:
-            self.frame_terminal.pack_forget()
+            self.frame_terminal.grid_remove()
             self.btn_terminal.configure(text="Mostrar Terminal (caixa.py)")
             self.terminal_visivel = False
         else:
-            self.frame_terminal.pack(fill="x", side="bottom")
+            self.frame_terminal.grid(row=2, column=0, sticky="ew")
             self.txt_terminal.configure(state="normal")
             self.txt_terminal.delete("1.0", "end")
             self.txt_terminal.insert("end", "".join(self.historico_terminal))
